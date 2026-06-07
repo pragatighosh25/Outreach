@@ -15,7 +15,7 @@ export async function runOceanStage(seedDomain: string): Promise<Company[]> {
     //without: try once-> fail -> end
     //with: try -> fail -> retry
     const rawCompanies = await withRetry(
-      () => client.findLookalikes(seedDomain, 2), // return 2 companies
+      () => client.findLookalikes(seedDomain, 5), // return 5 companies
       3,
       'Ocean.io Stage'
     );

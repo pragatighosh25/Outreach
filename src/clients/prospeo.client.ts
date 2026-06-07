@@ -26,56 +26,90 @@ export class ProspeoClient {
   }
 
   /**
-   * Discovers contacts across multiple company domains in a single bulk API call.
+   * Discovers contacts across multiple company domains in a single bulk API call, paginating up to 3 pages.
    */
   async getContactsByDomains(domains: string[]): Promise<(Contact & { companyDomain: string })[]> {
     if (domains.length === 0) {
       return [];
     }
 
+    const contacts: (Contact & { companyDomain: string })[] = [];
+    let page = 1;
+    let hasMore = true;
+    const maxPages = 3;
+
     try {
       logger.info(`[Prospeo Client] Finding contacts for domains: ${domains.join(', ')}`);
-      const response = await axios.post(
-        'https://api.prospeo.io/search-person',
-        {
-          page: 1,
-          filters: {
-            company: {
-              websites: {
-                include: domains
+
+      while (hasMore && page <= maxPages) {
+        if (page > 1) {
+          logger.info(`[Prospeo Client] Fetching page ${page}...`);
+        }
+        const response = await axios.post(
+          'https://api.prospeo.io/search-person',
+          {
+            page: page,
+            filters: {
+              company: {
+                websites: {
+                  include: domains
+                }
               }
             }
-          }
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'X-KEY': this.apiKey
           },
-          timeout: 25000
+          {
+            headers: {
+              'Content-Type': 'application/json',
+              'X-KEY': this.apiKey
+            },
+            timeout: 25000
+          }
+        );
+
+        const results = response.data?.results || [];
+        if (results.length === 0) {
+          hasMore = false;
+          break;
         }
-      );
 
-      const contacts: (Contact & { companyDomain: string })[] = [];
-      const results = response.data?.results || [];
+        for (const item of results) {
+          const p = item.person;
+          const c = item.company;
+          if (p) {
+            const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'Unknown';
+            const title = p.current_job_title || p.title || 'Employee';
+            const linkedinUrl = p.linkedin_url || null;
+            const personId = p.person_id || null;
+            
+            let companyDomain = '';
+            if (c?.website) {
+              try {
+                companyDomain = new URL(c.website).hostname.replace(/^www\./i, '');
+              } catch (e) {
+                companyDomain = c.website.replace(/^(https?:\/\/)?(www\.)?/i, '').split('/')[0];
+              }
+            }
+            if (!companyDomain && c?.domain) {
+              companyDomain = c.domain;
+            }
 
-      for (const item of results) {
-        const p = item.person;
-        const c = item.company;
-        if (p) {
-          const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'Unknown';
-          const title = p.current_job_title || p.title || 'Employee';
-          const linkedinUrl = p.linkedin_url || null;
-          const personId = p.person_id || null;
-          const companyDomain = c?.domain || '';
+            contacts.push({
+              name,
+              title,
+              linkedinUrl,
+              personId,
+              companyDomain: companyDomain.toLowerCase().trim()
+            });
+          }
+        }
 
-          contacts.push({
-            name,
-            title,
-            linkedinUrl,
-            personId,
-            companyDomain: companyDomain.toLowerCase().trim()
-          });
+        const pagination = response.data?.pagination;
+        if (pagination && pagination.current_page < pagination.total_page) {
+          page++;
+          // Wait 2500ms to avoid rate limiting
+          await new Promise(resolve => setTimeout(resolve, 2500));
+        } else {
+          hasMore = false;
         }
       }
 
@@ -88,7 +122,7 @@ export class ProspeoClient {
   }
 
   /**
-   * Enriches a person to retrieve their verified email using LinkedIn URL or Name + Domain.
+   * Enriches a person to retrieve their email using LinkedIn URL or Name + Domain.
    */
   async enrichPerson(
     linkedinUrl: string | null,
@@ -106,8 +140,8 @@ export class ProspeoClient {
         };
       }
 
-      // We only want verified emails
-      payload.only_verified_email = true;
+      // We accept any email returned
+      payload.only_verified_email = false;
 
       const response = await axios.post(
         'https://api.prospeo.io/enrich-person',
@@ -122,10 +156,10 @@ export class ProspeoClient {
       );
 
       const emailData = response.data?.person?.email;
-      if (emailData && emailData.email && emailData.status === 'VERIFIED') {
+      if (emailData && emailData.email) {
         return {
           email: emailData.email,
-          verified: true
+          verified: emailData.status === 'VERIFIED'
         };
       }
 
@@ -170,7 +204,7 @@ export class ProspeoClient {
       const response = await axios.post(
         'https://api.prospeo.io/bulk-enrich-person',
         {
-          only_verified_email: true,
+          only_verified_email: false,
           data: dataPayload
         },
         {
@@ -187,10 +221,10 @@ export class ProspeoClient {
 
       for (const item of matched) {
         const emailData = item.person?.email;
-        if (emailData && emailData.email && emailData.status === 'VERIFIED') {
+        if (emailData && emailData.email) {
           enrichedResults.push({
             email: emailData.email,
-            verified: true,
+            verified: emailData.status === 'VERIFIED',
             identifier: item.identifier
           });
         }
@@ -199,7 +233,7 @@ export class ProspeoClient {
       return enrichedResults;
     } catch (error: any) {
       logger.error(`[Prospeo Client] Bulk Enrichment API Call failed: ${error.message}`);
-      return [];
+      throw error;
     }
   }
 }

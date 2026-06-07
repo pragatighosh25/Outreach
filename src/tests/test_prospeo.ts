@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const apiKey = process.env.PROSPEO_API_KEY;
-const domain = 'accelevents.com';
+const domain = 'yandex.com';
 
 async function testSearch() {
   console.log('Waiting 5 seconds to bypass rate limit completely...');
@@ -37,7 +37,11 @@ async function testSearch() {
     );
     console.log(`✅ Success! Status: ${response.status}`);
     console.log('Full response body keys:', Object.keys(response.data));
-    console.log('Sample Results:', JSON.stringify(response.data, null, 2));
+    const results = response.data?.results || [];
+    console.log(`Total results in response: ${results.length}`);
+    results.forEach((r: any, idx: number) => {
+      console.log(`[${idx}] Name: ${r.person?.full_name}, Title: ${r.person?.current_job_title || r.person?.title}, Company Domain: ${r.company?.domain}, Company Website: ${r.company?.website}`);
+    });
   } catch (err: any) {
     console.log(`❌ Failed. Status: ${err.response?.status || err.message}`);
     if (err.response?.data) {

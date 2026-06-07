@@ -15,7 +15,7 @@ export class OceanClient {
   /**
    * Finds similar companies (lookalikes) for a seed domain.
    */
-  async findLookalikes(domain: string, limit = 2): Promise<Company[]> {
+  async findLookalikes(domain: string, limit = 5): Promise<Company[]> {
     try {
       logger.info(`[Ocean Client] Finding lookalikes for: ${domain}`);
       const response = await axios.post(

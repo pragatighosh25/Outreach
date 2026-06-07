@@ -27,7 +27,22 @@ const TARGET_ROLES = [
   'vice president of engineering',
   'vice president of product',
   'vp of marketing',
-  'vice president of marketing'
+  'vice president of marketing',
+  'president',
+  'partner',
+  'managing director',
+  'director of engineering',
+  'engineering director',
+  'director of product',
+  'product director',
+  'head of sales',
+  'vp sales',
+  'vice president of sales',
+  'sales director',
+  'director of marketing',
+  'marketing director',
+  'chief operating officer',
+  'coo'
 ];
 
 /**
@@ -35,9 +50,19 @@ const TARGET_ROLES = [
  */
 function isTargetRole(title: string): boolean {
   const normalizedTitle = title.toLowerCase().trim();
+
+  // Exclude common false positives
+  if (
+    normalizedTitle.includes('business partner') ||
+    normalizedTitle.includes('partner manager') ||
+    normalizedTitle.includes('partnership')
+  ) {
+    return false;
+  }
+
   return TARGET_ROLES.some(role => {
-    if (role === 'ceo' || role === 'cto') {
-    //avoid false positives
+    if (role === 'ceo' || role === 'cto' || role === 'coo' || role === 'partner') {
+      // avoid false positives on substrings
       const regex = new RegExp(`\\b${role}\\b`, 'i');
       return regex.test(normalizedTitle);
     }
@@ -79,7 +104,7 @@ export async function runProspeoStage(companies: Company[]): Promise<DiscoveredP
       // Deduplicate contacts for this company
       const uniqueContacts = dedupeContacts(filteredContacts);
 
-      for (const contact of uniqueContacts) {
+      for (const contact of uniqueContacts.slice(0, 3)) {
         prospects.push({
           company,
           contact: {

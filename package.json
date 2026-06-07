@@ -7,7 +7,6 @@
     "start": "ts-node src/index.ts",
     "test:ocean": "ts-node src/tests/ocean.test.ts",
     "test:prospeo": "ts-node src/tests/prospeo.test.ts",
-    "test:eazyreach": "ts-node src/tests/eazyreach.test.ts",
     "test:brevo": "ts-node src/tests/brevo.test.ts"
   },
   "dependencies": {
