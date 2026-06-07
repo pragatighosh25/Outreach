@@ -1,0 +1,25 @@
+{
+  "name": "reachflow",
+  "version": "1.0.0",
+  "description": "Outbound outreach automation engine",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "ts-node src/index.ts",
+    "test:ocean": "ts-node src/tests/ocean.test.ts",
+    "test:prospeo": "ts-node src/tests/prospeo.test.ts",
+    "test:eazyreach": "ts-node src/tests/eazyreach.test.ts",
+    "test:brevo": "ts-node src/tests/brevo.test.ts"
+  },
+  "dependencies": {
+    "axios": "^1.6.8",
+    "zod": "^3.22.4",
+    "dotenv": "^16.4.5",
+    "chalk": "^4.1.2",
+    "ora": "^5.4.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.3",
+    "ts-node": "^10.9.2",
+    "@types/node": "^20.11.30"
+  }
+}
