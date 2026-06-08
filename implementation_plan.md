@@ -68,7 +68,7 @@ Hits the Ocean.io `/v3/search/companies` endpoint to perform a lookalike search 
 #### [MODIFY] [prospeo.client.ts](file:///d:/reachflow/src/clients/prospeo.client.ts)
 Integrates with Prospeo's REST API using `X-KEY` header authentication:
 - `/search-person` to discover decision-makers by company website filter (with pagination up to 3 pages and a 2.5s rate-limit pause).
-- `/enrich-person` and `/bulk-enrich-person` to retrieve/verify email addresses from LinkedIn URLs or names/domains.
+- `/enrich-person` to retrieve/verify email addresses from LinkedIn URLs or names/domains.
 
 #### [MODIFY] [brevo.client.ts](file:///d:/reachflow/src/clients/brevo.client.ts)
 Integrates with Brevo transactional email sender via `POST https://api.brevo.com/v3/smtp/email` using header `api-key` validation.

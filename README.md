@@ -30,7 +30,7 @@ Defines strict runtime validation constraints using Zod and compiles TypeScript 
 ### 2. API Clients (`src/clients/`)
 Handles raw HTTP queries to external API service endpoints using Axios:
 * [ocean.client.ts](file:///d:/reachflow/src/clients/ocean.client.ts): Integrates with Ocean.io `/v3/search/companies` lookalike companies endpoint.
-* [prospeo.client.ts](file:///d:/reachflow/src/clients/prospeo.client.ts): Integrates with Prospeo `/search-person` for contact discovery and `/enrich-person` / `/bulk-enrich-person` for email lookup.
+* [prospeo.client.ts](file:///d:/reachflow/src/clients/prospeo.client.ts): Integrates with Prospeo `/search-person` for contact discovery, and `/enrich-person` (single enrichment) for email lookup.
 * [brevo.client.ts](file:///d:/reachflow/src/clients/brevo.client.ts): Integrates with Brevo `/v3/smtp/email` for transactional SMTP dispatching.
 
 ### 3. Pipeline Stages (`src/pipeline/stages/`)
